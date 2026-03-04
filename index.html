@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HUNTER SHOP</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:linear-gradient(135deg,#0f172a,#0b1120);
+  color:white;
+}
+
+.header{
+  padding:15px;
+  background:#111827;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-weight:bold;
+}
+
+.balance{
+  background:#16a34a;
+  padding:6px 12px;
+  border-radius:20px;
+}
+
+.page{ display:none; padding:15px; }
+
+.category{
+  padding:18px;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+  cursor:pointer;
+}
+
+.category:hover{ background:rgba(255,255,255,0.05); }
+
+.product{
+  background:#1f2937;
+  padding:12px;
+  border-radius:12px;
+  margin:10px 0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+button{
+  padding:6px 10px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  background:#00c3ff;
+  font-weight:bold;
+}
+
+input{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border:none;
+  border-radius:8px;
+  background:#1f2937;
+  color:white;
+}
+
+.wallet{
+  background:#16a34a;
+  padding:10px;
+  border-radius:10px;
+  margin:8px 0;
+}
+
+.floatWhatsapp{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:#25D366;
+  width:60px;
+  height:60px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:26px;
+  text-decoration:none;
+  color:white;
+}
+</style>
+
+<script>
+
+let user = JSON.parse(localStorage.getItem("user"));
+let balance = parseFloat(localStorage.getItem("balance")) || 0;
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function openPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.style.display="none");
+  document.getElementById(id).style.display="block";
+}
+
+function register(){
+  let name=document.getElementById("name").value;
+  let phone=document.getElementById("phone").value;
+
+  if(name=="" || phone==""){
+    alert("اكمل البيانات");
+    return;
+  }
+
+  user={name,phone};
+  localStorage.setItem("user",JSON.stringify(user));
+  openHome();
+}
+
+function openHome(){
+  document.getElementById("username").innerText=user.name;
+  document.getElementById("balance").innerText=balance+" د";
+  openPage("home");
+}
+
+function addToCart(name,price){
+  cart.push({name,price});
+  localStorage.setItem("cart",JSON.stringify(cart));
+  alert("تمت الإضافة للسلة");
+}
+
+function viewCart(){
+  openPage("cart");
+  let box=document.getElementById("cartItems");
+  box.innerHTML="";
+  let total=0;
+
+  cart.forEach(item=>{
+    total+=item.price;
+    box.innerHTML+=`<div class="product">${item.name} - ${item.price} د</div>`;
+  });
+
+  box.innerHTML+=`<hr>المجموع: ${total} د`;
+}
+
+function checkout(){
+  if(cart.length==0){ alert("السلة فارغة"); return; }
+
+  let total=cart.reduce((a,b)=>a+b.price,0);
+
+  if(balance<total){ alert("رصيدك غير كافي"); return; }
+
+  balance-=total;
+  localStorage.setItem("balance",balance);
+  localStorage.setItem("cart","[]");
+
+  let details="";
+  cart.forEach(i=> details+=i.name+" - "+i.price+" د\n");
+
+  let msg="طلب جديد من HUNTER SHOP\n\n";
+  msg+="الاسم: "+user.name+"\n";
+  msg+="الرقم: "+user.phone+"\n\n";
+  msg+=details;
+  msg+="\nالمجموع: "+total+" د";
+
+  cart=[];
+  openHome();
+  window.location.href="https://wa.me/218930866948?text="+encodeURIComponent(msg);
+}
+
+function addBalance(){
+  let amount=parseFloat(document.getElementById("amount").value);
+  if(isNaN(amount)){ alert("ادخل مبلغ صحيح"); return; }
+
+  balance+=amount;
+  localStorage.setItem("balance",balance);
+  alert("تمت إضافة الرصيد");
+  openHome();
+}
+
+window.onload=function(){
+  if(user){ openHome(); }
+  else{ openPage("login"); }
+}
+
+</script>
+</head>
+
+<body>
+
+<!-- تسجيل -->
+<div id="login" class="page">
+<h2>إنشاء حساب</h2>
+<input type="text" id="name" placeholder="اسمك">
+<input type="text" id="phone" placeholder="رقمك">
+<button onclick="register()">دخول</button>
+</div>
+
+<!-- الرئيسية -->
+<div id="home" class="page">
+<div class="header">
+<span>👋 مرحباً <span id="username"></span></span>
+<div class="balance">رصيدك: <span id="balance"></span></div>
+</div>
+
+<div class="category" onclick="openPage('pubg')">🎮 شدات ببجي</div>
+<div class="category" onclick="openPage('ff')">🔥 جواهر فري فاير</div>
+<div class="category" onclick="openPage('deposit')">💰 إضافة أموال</div>
+<div class="category" onclick="viewCart()">🛒 السلة</div>
+</div>
+
+<!-- PUBG -->
+<div id="pubg" class="page">
+<button onclick="openHome()">⬅ رجوع</button>
+<div class="product">60 شدة - 13 د <button onclick="addToCart('60 شدة',13)">+</button></div>
+<div class="product">325 شدة - 59 د <button onclick="addToCart('325 شدة',59)">+</button></div>
+</div>
+
+<!-- Free Fire -->
+<div id="ff" class="page">
+<button onclick="openHome()">⬅ رجوع</button>
+<div class="product">110 جوهرة - 14 د <button onclick="addToCart('110 جوهرة',14)">+</button></div>
+<div class="product">590 جوهرة - 67 د <button onclick="addToCart('590 جوهرة',67)">+</button></div>
+</div>
+
+<!-- إضافة رصيد -->
+<div id="deposit" class="page">
+<button onclick="openHome()">⬅ رجوع</button>
+<h3>أرقام الشحن</h3>
+<div class="wallet">218930866948</div>
+<div class="wallet">218924654058</div>
+<input type="number" id="amount" placeholder="اكتب المبلغ">
+<button onclick="addBalance()">تأكيد إضافة الرصيد</button>
+</div>
+
+<!-- السلة -->
+<div id="cart" class="page">
+<button onclick="openHome()">⬅ رجوع</button>
+<div id="cartItems"></div>
+<button onclick="checkout()">إتمام الشراء</button>
+</div>
+
+<a class="floatWhatsapp" href="https://wa.me/218930866948">🟢</a>
+
+</body>
+</html>
